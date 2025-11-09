@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Barcode Generator - Test</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/barcode.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                        secondary: '#4A49B8'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
+    <!-- Header -->
+    <header class="bg-white dark:bg-gray-800 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-6">
+                <div class="flex items-center">
+                    <i class="fas fa-barcode text-3xl text-primary mr-3"></i>
+                    <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Professional Barcode Generator</h1>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Left Panel - Controls -->
+            <div class="space-y-6">
+                <!-- Tabs -->
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+                    <div class="flex space-x-1 bg-gray-100 dark:bg-gray-700 p-1 rounded-lg mb-6">
+                        <button class="tab-btn tab-active flex-1 py-2 px-4 rounded-md text-sm font-medium transition-all" data-tab="content">
+                            <i class="fas fa-edit mr-2"></i>Content
+                        </button>
+                        <button class="tab-btn text-gray-600 dark:text-gray-300 flex-1 py-2 px-4 rounded-md text-sm font-medium transition-all" data-tab="style">
+                            <i class="fas fa-palette mr-2"></i>Style
+                        </button>
+                        <button class="tab-btn text-gray-600 dark:text-gray-300 flex-1 py-2 px-4 rounded-md text-sm font-medium transition-all" data-tab="formats">
+                            <i class="fas fa-list mr-2"></i>Formats
+                        </button>
+                    </div>
+
+                    <!-- Content Tab -->
+                    <div id="content-tab" class="tab-content">
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                    <i class="fas fa-keyboard mr-2"></i>Barcode Data *
+                                </label>
+                                <input type="text" id="barcodeData" placeholder="Enter your data (e.g., 123456789012)" 
+                                       class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-700 dark:text-white input-focus">
+                                <div id="validationMessage" class="mt-2 text-sm text-red-600 dark:text-red-400 hidden"></div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                    <i class="fas fa-tag mr-2"></i>Product Name (Optional)
+                                </label>
+                                <input type="text" id="productName" placeholder="Enter product name" 
+                                       class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-700 dark:text-white input-focus">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                    <i class="fas fa-cogs mr-2"></i>Barcode Format
+                                </label>
+                                <select id="barcodeFormat" class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-700 dark:text-white input-focus">
+                                    <option value="auto">Auto Detect</option>
+                                    <option value="CODE128">CODE128</option>
+                                    <option value="EAN13">EAN13</option>
+                                    <option value="EAN8">EAN8</option>
+                                    <option value="UPC">UPC</option>
+                                    <option value="ISBN">ISBN</option>
+                                    <option value="CODE39">CODE39</option>
+                                    <option value="ITF14">ITF14</option>
+                                    <option value="MSI">MSI</option>
+                                    <option value="pharmacode">Pharmacode</option>
+                                    <option value="codabar">Codabar</option>
+                                </select>
+                                <div id="formatHelp" class="mt-2 text-sm text-gray-600 dark:text-gray-400"></div>
+                            </div>
+                            
+                            <button id="generateBtn" class="w-full bg-gradient-to-r from-primary to-secondary text-white py-3 px-6 rounded-lg font-semibold hover:shadow-lg transition-all btn-hover">
+                                <i class="fas fa-magic mr-2"></i>Generate Barcode
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Style Tab -->
+                    <div id="style-tab" class="tab-content hidden">
+                        <div class="space-y-4">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                        Width: <span id="widthValue">2</span>
+                                    </label>
+                                    <input type="range" id="barcodeWidth" min="1" max="5" step="0.1" value="2" 
+                                           class="w-full" onchange="updateBarcodePreview()">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                        Height: <span id="heightValue">100</span>px
+                                    </label>
+                                    <input type="range" id="barcodeHeight" min="50" max="200" value="100" 
+                                           class="w-full" onchange="updateBarcodePreview()">
+                                </div>
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Bar Color</label>
+                                    <div class="flex space-x-2">
+                                        <input type="color" id="barColor" value="#000000" 
+                                               class="w-16 h-10 border border-gray-300 dark:border-gray-600 rounded-lg" onchange="updateBarcodePreview()">
+                                        <input type="text" id="barColorText" value="#000000" 
+                                               class="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white" 
+                                               onchange="updateColorFromText('bar')">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Background Color</label>
+                                    <div class="flex space-x-2">
+                                        <input type="color" id="bgColor" value="#ffffff" 
+                                               class="w-16 h-10 border border-gray-300 dark:border-gray-600 rounded-lg" onchange="updateBarcodePreview()">
+                                        <input type="text" id="bgColorText" value="#ffffff" 
+                                               class="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white" 
+                                               onchange="updateColorFromText('bg')">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center justify-between">
+                                <label class="flex items-center">
+                                    <input type="checkbox" id="displayText" checked class="mr-2">
+                                    <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Display Text</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" id="transparentBg" class="mr-2" onchange="updateBarcodePreview()">
+                                    <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Transparent Background</span>
+                                </label>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                    Text Size: <span id="textSizeValue">20</span>px
+                                </label>
+                                <input type="range" id="textSize" min="12" max="30" value="20" 
+                                       class="w-full" onchange="updateBarcodePreview()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Formats Tab -->
+                    <div id="formats-tab" class="tab-content hidden">
+                        <div class="space-y-4">
+                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Supported Barcode Formats</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div class="format-card p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                                    <h4 class="font-semibold text-gray-900 dark:text-white">CODE128</h4>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">Universal format for any text/numbers</p>
+                                </div>
+                                <div class="format-card p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                                    <h4 class="font-semibold text-gray-900 dark:text-white">EAN13</h4>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">European Article Number (13 digits)</p>
+                                </div>
+                                <div class="format-card p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                                    <h4 class="font-semibold text-gray-900 dark:text-white">UPC</h4>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">Universal Product Code</p>
+                                </div>
+                                <div class="format-card p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                                    <h4 class="font-semibold text-gray-900 dark:text-white">CODE39</h4>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">Alphanumeric barcode format</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel - Preview -->
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+                <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">
+                    <i class="fas fa-eye mr-2"></i>Barcode Preview
+                </h2>
+                
+                <!-- Preview Area -->
+                <div class="preview-card rounded-lg p-8 text-center min-h-[300px] flex flex-col justify-center items-center">
+                    <div id="barcodePreview" class="text-gray-500 dark:text-gray-400">
+                        <i class="fas fa-barcode text-6xl mb-4 opacity-50"></i>
+                        <p class="text-lg">Enter data and click "Generate Barcode" to see preview</p>
+                    </div>
+                    
+                    <div id="barcodeContainer" class="barcode-container hidden">
+                        <div id="productNameDisplay" class="text-lg font-semibold text-gray-900 dark:text-white mb-4"></div>
+                        <svg id="barcode"></svg>
+                    </div>
+                </div>
+                
+                <!-- Download Section -->
+                <div id="downloadSection" class="mt-6 space-y-3 hidden">
+                    <div class="grid grid-cols-2 gap-3">
+                        <button id="downloadBtn" class="bg-green-600 hover:bg-green-700 text-white py-3 px-4 rounded-lg font-semibold transition-all btn-hover">
+                            <i class="fas fa-download mr-2"></i>Download PNG
+                        </button>
+                        <button id="copyBtn" class="bg-blue-600 hover:bg-blue-700 text-white py-3 px-4 rounded-lg font-semibold transition-all btn-hover">
+                            <i class="fas fa-copy mr-2"></i>Copy to Clipboard
+                        </button>
+                    </div>
+                    <div id="statusMessage" class="text-center text-sm font-medium hidden"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features Section -->
+        <div class="mt-12">
+            <h2 class="text-3xl font-bold text-center text-gray-900 dark:text-white mb-8">
+                <span class="gradient-text">Professional Barcode Features</span>
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="feature-card bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg text-center">
+                    <i class="fas fa-bolt text-4xl text-primary mb-4"></i>
+                    <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">Lightning Fast</h3>
+                    <p class="text-gray-600 dark:text-gray-400">Generate high-quality barcodes instantly with real-time preview</p>
+                </div>
+                <div class="feature-card bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg text-center">
+                    <i class="fas fa-palette text-4xl text-primary mb-4"></i>
+                    <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">Fully Customizable</h3>
+                    <p class="text-gray-600 dark:text-gray-400">Customize colors, sizes, and display options to match your brand</p>
+                </div>
+                <div class="feature-card bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg text-center">
+                    <i class="fas fa-list text-4xl text-primary mb-4"></i>
+                    <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">Multiple Formats</h3>
+                    <p class="text-gray-600 dark:text-gray-400">Support for all major barcode formats including EAN, UPC, CODE128</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p>&copy; 2025 Professional Barcode Generator. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script src="js/barcode.js"></script>
+</body>
+</html>
